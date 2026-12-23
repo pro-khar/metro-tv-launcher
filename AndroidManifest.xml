@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.prakhar.metro"
+    android:versionCode="7" android:versionName="0.7">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
+  <!-- Shows on live tiles: read what apps publish for home screens, and fetch the pictures. -->
+  <uses-permission android:name="android.permission.READ_TV_LISTINGS"/>
+  <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- The uninstall button in all apps. Android still asks before removing anything. -->
+  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+  <uses-feature android:name="android.software.leanback" android:required="false"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <queries>
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
+  </queries>
+  <application android:label="metro" android:icon="@drawable/icon" android:banner="@drawable/banner"
+      android:theme="@style/Metro" android:allowBackup="false" android:hardwareAccelerated="true">
+    <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:stateNotNeeded="true"
+        android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|locale|layoutDirection">
+      <intent-filter><action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+    </activity>
+    <activity android:name=".AllApps" android:taskAffinity="dev.prakhar.metro.apps" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode"/>
+    <activity android:name=".Prefs" android:windowSoftInputMode="adjustNothing" android:taskAffinity="dev.prakhar.metro.prefs" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode"/>
+    <!-- The home-screen role. Google's launcher outranks it until make-metro-home.sh turns that off. -->
+    <activity-alias android:name=".AsHome" android:targetActivity=".Home" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.HOME"/>
+        <category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

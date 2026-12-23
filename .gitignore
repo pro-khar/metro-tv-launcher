@@ -1,0 +1,5 @@
+out/
+keys/
+*.jks
+assets/fonts/SegoeUI-*.ttf
+.DS_Store
