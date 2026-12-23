@@ -52,10 +52,16 @@ final class Apps {
         prefs.edit().putStringSet("hidden", h).putStringSet("pinned", x).apply();
         changes++;
     }
-    /** Whose home screen this is, typed in launcher settings. Empty until someone does. */
-    String name() { return prefs.getString("name", ""); }
-    void name(String n) { prefs.edit().putString("name", n.trim()).apply(); changes++; }
-    String greeting() { return name().isEmpty() ? "hello" : "hello " + name().toLowerCase(java.util.Locale.getDefault()); }
+    /** The words at the top, typed in launcher settings. Version 0.7 kept only a name, so an old one is carried over. */
+    String greeting() {
+        String name = prefs.getString("name", "");
+        return prefs.getString("greeting", name.isEmpty() ? "hello" : "hello " + name.toLowerCase(java.util.Locale.getDefault()));
+    }
+    void greeting(String words) {
+        android.content.SharedPreferences.Editor e = prefs.edit().remove("name");
+        if (words.trim().isEmpty()) e.remove("greeting"); else e.putString("greeting", words.trim());
+        e.apply(); changes++;
+    }
     boolean on(String part) { return prefs.getBoolean("show." + part, true); }
     void turn(String part, boolean on) { prefs.edit().putBoolean("show." + part, on).apply(); changes++; }
     static int changes; // tells the home screen that the list changed something

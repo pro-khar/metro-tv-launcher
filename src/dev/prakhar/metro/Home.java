@@ -96,6 +96,7 @@ public final class Home extends Activity {
         lp.leftMargin = M.px(M.MARGIN - 8); lp.topMargin = M.px(-6);
         title.setPadding(0, 0, 0, M.px(24)); // room for descenders
         root.addView(title, lp);
+        head(hello());
         strip = new FrameLayout(this);
         strip.setClipChildren(false);
         root.addView(strip, new FrameLayout.LayoutParams(screenW, -1));
@@ -143,7 +144,7 @@ public final class Home extends Activity {
         accent = apps.prefs.getInt("accent", 0xff0050ef); // it may have just been changed in launcher settings
         for (List<Tile> l : sections) for (Tile t : l) if (t.color == 0) t.view.invalidate();
         if (changes != Apps.changes) {
-            title.setText(hello());
+            head(hello());
             if (!sections.isEmpty()) build(sections.get(WATCH), sections.get(APPS), content);
             ui.removeCallbacks(reload); ui.postDelayed(reload, 900);
         }
@@ -375,7 +376,7 @@ public final class Home extends Activity {
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) heads[k].getLayoutParams();
             lp.leftMargin = M.px(M.MARGIN - 4); lp.topMargin = M.px(y - 9);
             heads[k].setLayoutParams(lp);
-            y += GRID_TOP - HEAD_TOP;
+            y += GRID_TOP - HEAD_TOP + 28; // room under the g in tonight
             int col = 0; Tile before = null; float h = SHOW_H;
             for (Tile t : l) {
                 t.section = k;
@@ -408,7 +409,7 @@ public final class Home extends Activity {
             rim().animate().alpha(1).setStartDelay(glide ? M.ms(150) : 0).setDuration(M.ms(200)).start();
         }
         if (!panel.isOpen()) t.view.requestFocus();
-        if (t.feed) { scrollTo(scroll, M.u(sectionY[t.section] - 36), glide); ui.removeCallbacks(backdrop); ui.postDelayed(backdrop, 420); return; }
+        if (t.feed) { scrollTo(scroll, M.u(sectionY[t.section] - 26), glide); ui.removeCallbacks(backdrop); ui.postDelayed(backdrop, 420); return; }
         float want = M.u(sectionX[t.section] - M.MARGIN), room = screenW - M.u(96);
         if (t.at.right - want > room) want = t.at.right - room;
         want = Math.max(0, Math.min(want, Math.max(0, contentW - screenW)));
@@ -646,6 +647,14 @@ public final class Home extends Activity {
     }
 
     // ---------------------------------------------------------------- changing a tile, on the tile
+    /** Long greetings shrink to stop short of the clock, and stay on the same baseline. */
+    private void head(String s) {
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, M.u(124));
+        float size = 124 * Math.min(1, M.u(980) / Math.max(1, title.getPaint().measureText(s)));
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, M.u(size));
+        title.setPadding(0, M.px((124 - size) * 1.05f), 0, M.px(24));
+        title.setText(s);
+    }
     private String hello() { return apps.on("greeting") ? apps.greeting() : ""; }
     private static final String[] SAYS = {"move", "unpin", "app info", "resize"};
 
@@ -670,7 +679,7 @@ public final class Home extends Activity {
     private void choose(int i) {
         corners.at = i;
         corners.invalidate();
-        title.setText(corners.carrying ? "moving" : SAYS[i]); // the heading says what the button does, the tile stays clean
+        head(corners.carrying ? "moving" : SAYS[i]); // the heading says what the button does, the tile stays clean
         editing.view.announceForAccessibility(SAYS[i]);
     }
 
@@ -720,7 +729,7 @@ public final class Home extends Activity {
     /** Puts everything back as it was, with any changes kept. */
     private void done() {
         if (editing == null) return;
-        title.setText(hello());
+        head(hello());
         editing = null;
         corners.carrying = false;
         corners.hide();

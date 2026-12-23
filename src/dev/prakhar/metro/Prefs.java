@@ -7,15 +7,15 @@ import android.view.View;
 
 /** Launcher settings: what the home screen shows on the left, the accent colour on the right. */
 public final class Prefs extends Page {
-    private static final String[] KEYS = {"greeting", "name", "continue", "tonight", "subscriptions", "trending"};
-    private static final String[] ABOUT = {"at the top of the home screen", "who the greeting says hello to", "shows you're partway through", "one pick a day", "new videos from SmartTube", "top picks from Prime Video and JioHotstar"};
+    private static final String[] KEYS = {"greeting", "greeting text", "continue", "tonight", "subscriptions", "trending"};
+    private static final String[] ABOUT = {"at the top of the home screen", "say anything you like", "shows you're partway through", "one pick a day", "new videos from SmartTube", "top picks from Prime Video and JioHotstar"};
     private static final int TOP = 206, ROW = 74, LEFT_W = 540;
     private static final int COLS = 5, RIGHT = 684, STEP = M.SMALL + M.GAP;
 
     private int row, swatch;
     private boolean colours; // which side has the focus
     private View view;
-    private android.widget.EditText box; // only there while typing a name
+    private android.widget.EditText box; // only there while typing a greeting
 
     @Override String heading() { return "launcher settings"; }
 
@@ -41,9 +41,9 @@ public final class Prefs extends Page {
                     text(M.semilight, 27, 0xffffffff); c.drawText(KEYS[i], 60, y + 34, p);
                     text(M.regular, 15, M.SUBTLE); c.drawText(ABOUT[i], 60, y + 57, p);
                     if (!colours && i == row) frame(c, 48, y, 48 + LEFT_W, y + ROW - 8);
-                    if (KEYS[i].equals("name")) {
-                        String n = apps.name().isEmpty() ? "add a name" : apps.name();
-                        text(M.regular, 18, apps.name().isEmpty() ? M.SUBTLE : 0xffffffff);
+                    if (KEYS[i].equals("greeting text")) {
+                        text(M.regular, 18, 0xffffffff);
+                        String n = android.text.TextUtils.ellipsize(apps.greeting(), new android.text.TextPaint(p), 300, android.text.TextUtils.TruncateAt.END).toString();
                         if (!typing) c.drawText(n, 48 + LEFT_W - 16 - p.measureText(n), y + 42, p);
                         continue;
                     }
@@ -80,18 +80,18 @@ public final class Prefs extends Page {
         else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) { if (swatch % COLS < COLS - 1) swatch++; }
         else if (k == KeyEvent.KEYCODE_DPAD_UP) { if (swatch >= COLS) swatch -= COLS; }
         else if (k == KeyEvent.KEYCODE_DPAD_DOWN && swatch < M.ACCENTS.length - COLS) swatch += COLS;
-        view.setContentDescription(colours ? M.ACCENT_NAMES[swatch] : KEYS[row] + (KEYS[row].equals("name") ? ", " + apps.name() : apps.on(KEYS[row]) ? ", on" : ", off"));
+        view.setContentDescription(colours ? M.ACCENT_NAMES[swatch] : KEYS[row] + (KEYS[row].equals("greeting text") ? ", " + apps.greeting() : apps.on(KEYS[row]) ? ", on" : ", off"));
         view.invalidate();
     }
 
     @Override void ok() {
         if (colours) { accent = M.ACCENTS[swatch]; apps.prefs.edit().putInt("accent", accent).apply(); }
-        else if (KEYS[row].equals("name")) { type(); return; }
+        else if (KEYS[row].equals("greeting text")) { type(); return; }
         else apps.turn(KEYS[row], !apps.on(KEYS[row]));
         view.invalidate();
     }
 
-    /** A text box over the name row. Done, Enter and Back all keep what was typed. */
+    /** A text box over the greeting row. Done, Enter and Back all keep what was typed; nothing typed means plain hello. */
     private void type() {
         box = new android.widget.EditText(this) {
             @Override public boolean onKeyPreIme(int k, KeyEvent e) {
@@ -101,16 +101,16 @@ public final class Prefs extends Page {
             }
         };
         box.setSingleLine(true);
-        box.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        box.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         box.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
-        box.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16)}); // longer runs under the clock
+        box.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
         box.setTypeface(M.regular); box.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, M.u(20));
         box.setTextColor(0xff000000); box.setBackgroundColor(0xffffffff);
         box.setPadding(M.px(10), 0, M.px(10), 0); box.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        box.setText(apps.name()); box.setSelection(box.length());
+        box.setText(apps.greeting()); box.setSelection(box.length());
         box.setOnEditorActionListener((v, action, e) -> { typed(); return true; });
-        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(M.px(250), M.px(44));
-        lp.leftMargin = M.px(48 + LEFT_W - 262); lp.topMargin = M.px(TOP + row * ROW + 14);
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(M.px(320), M.px(44));
+        lp.leftMargin = M.px(48 + LEFT_W - 332); lp.topMargin = M.px(TOP + row * ROW + 14);
         root.addView(box, lp);
         typing = true; view.invalidate();
         root.setTranslationY(-M.u(130)); // clear of the keyboard
@@ -120,7 +120,7 @@ public final class Prefs extends Page {
 
     private void typed() {
         if (box == null) return;
-        apps.name(box.getText().toString());
+        apps.greeting(box.getText().toString());
         keyboard().hideSoftInputFromWindow(box.getWindowToken(), 0);
         android.widget.EditText old = box; box = null; typing = false;
         root.setTranslationY(0);
